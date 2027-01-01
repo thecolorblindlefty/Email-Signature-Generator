@@ -22,7 +22,7 @@ A standalone, zero-database web app for building clean, responsive HTML email si
 3. Create a new Google Apps Script project inside your project folder (**New** > **More** > **Google Apps Script**).
 
 ### 2. Copy In the Icon Assets
-Download the 7 PNG icon files included in this repository (e.g., from the `Assets` folder) and upload them directly into your Google Drive **`Assets`** folder, keeping their original filenames intact:
+Download the 7 PNG icon files included in this repository (From the `Assets` folder) and upload them directly into your Google Drive **`Assets`** folder, keeping their original filenames intact:
 * `email_default_49515d.png`
 * `phone_default_49515d.png`
 * `website_default_49515d.png`
