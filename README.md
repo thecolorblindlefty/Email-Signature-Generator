@@ -62,4 +62,4 @@ Email clients load signature images over public HTTPS requests and cannot authen
 
 > **Updating Later:** Whenever you edit `Code.gs`, `Index.html`, or `appsscript.json`, save your changes and go to **Deploy** > **Manage deployments** > **Edit (pencil icon)** > **Version: New version** > **Deploy** so your live `/exec` URL serves the latest version.
 >
-> **Tip for Customizing:** If you want to change the style or layout, just paste all the code into any AI agent and tell it what you want updated.
+> **Tip for Customizing:** If you want to change the style or layout, just paste all the code into any AI agent and tell it what you want changed.
