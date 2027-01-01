@@ -1,4 +1,4 @@
-# Email Signature Generator (Google Apps Script)
+# Easy Email Signature Generator (Runs on your Google Account, no terminal required)
 
 A standalone, zero-database web app for building clean, responsive HTML email signatures. Hosted entirely on Google Apps Script and Google Drive, it lets users enter their own details, crop a profile photo, customize their accent color, and copy formatted HTML tailored for Gmail, Apple Mail (macOS & iOS), and Outlook.
 
