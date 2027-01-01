@@ -1,0 +1,2471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+  <title>Email Signature Generator</title>
+  <style>
+    :root {
+      --slate: #49515d;
+      --slate-dark: #353c46;
+      --slate-soft: #eef0f3;
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --border: #e2e6ec;
+      --border-strong: #cdd3dc;
+      --text: #1c2128;
+      --text-muted: #5b6573;
+      --text-subtle: #7c8594;
+      --success: #1a7f4b;
+      --warning: #9a5b00;
+      --warning-bg: #fff6e5;
+      --danger: #b42318;
+      --danger-bg: #fef3f2;
+      --shadow-sm: 0 1px 2px rgba(28, 33, 40, 0.05);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 17px;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .clear-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .clear-btn:hover {
+      background: var(--slate-soft);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+
+    /* Banners */
+    .banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 15px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      margin-bottom: 18px;
+      border: 1px solid transparent;
+    }
+
+    .banner-warning {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border-color: #f4d89e;
+    }
+
+    .banner svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Two-column Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-pad {
+      padding: 22px;
+    }
+
+    .section-step {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--slate);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 9px;
+      flex-shrink: 0;
+    }
+
+    .card-heading {
+      display: flex;
+      align-items: center;
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .section-note {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Form Controls */
+    .field {
+      margin-bottom: 13px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .field-hint {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--text-subtle);
+    }
+
+    .input {
+      width: 100%;
+      padding: 9px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input::placeholder {
+      color: #a0a8b5;
+      opacity: 1;
+    }
+
+    .input:focus {
+      border-color: var(--slate);
+      box-shadow: 0 0 0 3px rgba(73, 81, 93, 0.14);
+    }
+
+    /* Color Picker Controls */
+    .color-picker-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-swatch-input {
+      width: 40px;
+      height: 38px;
+      padding: 2px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .color-swatch-input::-webkit-color-swatch-wrapper {
+      padding: 2px;
+    }
+
+    .color-swatch-input::-webkit-color-swatch {
+      border: none;
+      border-radius: 5px;
+    }
+
+    .color-swatch-input::-moz-color-swatch {
+      border: none;
+      border-radius: 5px;
+    }
+
+    .color-hex-input {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      text-transform: lowercase;
+      max-width: 120px;
+    }
+
+    .color-presets {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .color-preset-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px var(--border-strong);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.1s, box-shadow 0.12s;
+    }
+
+    .color-preset-btn:hover {
+      transform: scale(1.12);
+    }
+
+    .color-preset-btn.is-active {
+      box-shadow: 0 0 0 2px var(--text);
+    }
+
+    .text-link-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .text-link-btn:hover:not(:disabled) {
+      background: var(--slate-soft);
+      color: var(--text);
+    }
+
+    .text-link-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .photo-actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .photo-actions-row .btn {
+      flex: 1 1 auto;
+    }
+
+    .upload-status {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .upload-status.is-error {
+      color: var(--danger);
+    }
+
+    .upload-status.is-success {
+      color: var(--success);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
+    }
+
+    /* Interactive Crop Modal */
+    .crop-stage-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .crop-viewport {
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      overflow: hidden;
+      position: relative;
+      background: #e9ecf1;
+      border: 2px solid var(--slate);
+      box-shadow: 0 0 0 6px rgba(73, 81, 93, 0.1);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .crop-viewport.is-dragging {
+      cursor: grabbing;
+    }
+
+    .crop-canvas {
+      display: block;
+      width: 260px;
+      height: 260px;
+    }
+
+    .crop-hint {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin: 0;
+      text-align: center;
+    }
+
+    .crop-zoom-row {
+      width: 100%;
+      max-width: 320px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .crop-zoom-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      min-width: 38px;
+    }
+
+    .crop-zoom-val {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      min-width: 40px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .crop-slider {
+      flex: 1;
+      accent-color: var(--slate);
+      cursor: pointer;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      color: var(--text-subtle);
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .icon-btn:hover {
+      background: var(--slate-soft);
+      color: var(--text);
+    }
+
+    /* Preview Panel (Step 2) */
+    .preview-card {
+      position: sticky;
+      top: 76px;
+    }
+
+    .preview-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .preview-header .card-heading {
+      margin: 0;
+    }
+
+    .email-frame {
+      margin: 18px 22px 22px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .email-frame-meta {
+      padding: 10px 16px;
+      background: #fafbfc;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .email-frame-meta strong {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .email-frame-body {
+      padding: 24px 26px;
+      background: #ffffff;
+      overflow-x: auto;
+      min-height: 260px;
+    }
+
+    .signature-canvas {
+      display: inline-block;
+      min-width: 220px;
+    }
+
+    .placeholder-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 46px 20px;
+      color: var(--text-subtle);
+      gap: 10px;
+    }
+
+    .placeholder-state p {
+      margin: 0;
+      max-width: 300px;
+      font-size: 14px;
+    }
+
+    /* Install Section (Step 3) */
+    .install-card {
+      margin-top: 22px;
+    }
+
+    .install-header {
+      padding: 20px 22px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .install-header p {
+      margin: 4px 0 0 33px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .client-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding: 20px 22px 22px;
+    }
+
+    .client-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 15px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, transform 0.06s;
+    }
+
+    .client-btn:hover:not(:disabled) {
+      background: var(--slate-soft);
+      border-color: var(--slate);
+      box-shadow: 0 3px 10px rgba(28, 33, 40, 0.06);
+    }
+
+    .client-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .client-btn:disabled {
+      opacity: 0.45;
+      background: #f5f6f8;
+      border-color: var(--border);
+      color: var(--text-subtle);
+      cursor: not-allowed;
+    }
+
+    .client-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .client-icon-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--slate-soft);
+      color: var(--slate);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .client-btn:hover:not(:disabled) .client-icon-dot {
+      background: var(--slate);
+      color: #ffffff;
+    }
+
+    .client-btn-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .client-btn-sub {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-subtle);
+      margin-top: 1px;
+    }
+
+    .client-arrow {
+      color: var(--text-subtle);
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.05s;
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--slate);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--slate-dark);
+    }
+
+    .btn-primary.is-copied {
+      background: var(--success);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--slate-soft);
+    }
+
+    /* Instructions Popup Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 20, 28, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 580px;
+      max-height: calc(100vh - 32px);
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-subtitle {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .steps-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      counter-reset: step;
+    }
+
+    .steps-list li {
+      counter-increment: step;
+      position: relative;
+      padding: 0 0 15px 36px;
+      font-size: 14.5px;
+      color: var(--text);
+    }
+
+    .steps-list li:last-child {
+      padding-bottom: 0;
+    }
+
+    .steps-list li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 1px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--slate-soft);
+      color: var(--slate);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .steps-list code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      background: var(--slate-soft);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .inline-copy-wrap {
+      margin-top: 10px;
+    }
+
+    .tip-box {
+      margin-top: 18px;
+      padding: 12px 15px;
+      border-radius: var(--radius-md);
+      background: #f0f6ff;
+      border: 1px solid #cfe0fa;
+      color: #1e4275;
+      font-size: 13px;
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+    }
+
+    .tip-box svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      background: #fafbfc;
+      display: flex;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+
+    /* FAQ / Troubleshooting */
+    .faq-card {
+      margin-top: 18px;
+      overflow: hidden;
+    }
+
+    .faq-card summary {
+      padding: 14px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+    }
+
+    .faq-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-list {
+      padding: 16px 22px 20px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 14px;
+    }
+
+    .faq-item strong {
+      display: block;
+      font-size: 13.5px;
+      margin-bottom: 2px;
+    }
+
+    .faq-item p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* Offscreen Rich Copy Sandbox */
+    .copy-sandbox {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      opacity: 0.01;
+      pointer-events: none;
+      background: #ffffff;
+      color: #000000;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      line-height: 18px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1c2128;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .client-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 820px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-card {
+        position: static;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .container {
+        padding: 14px 12px 44px;
+      }
+
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+
+      .client-grid {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+
+      .card-pad {
+        padding: 16px;
+      }
+
+      .preview-header,
+      .install-header {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .install-header p {
+        margin-left: 0;
+        margin-top: 6px;
+      }
+
+      .email-frame {
+        margin: 16px;
+      }
+
+      .email-frame-body {
+        padding: 18px;
+      }
+
+      .modal-body,
+      .modal-header {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-title">Email Signature Generator</div>
+      <button type="button" id="clearAllBtn" class="clear-btn">Clear Fields</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="warningBanner" class="banner banner-warning hidden" role="status">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <div id="warningText"></div>
+    </div>
+
+    <div class="workspace">
+      <!-- Step 1: Enter Details -->
+      <section class="card card-pad" aria-label="Signature details">
+        <h2 class="card-heading">
+          <span class="section-step">1</span>
+          Enter Your Details
+        </h2>
+        <p class="section-note">Fill in any fields you want included. Blank fields are omitted automatically, and your progress saves in this browser.</p>
+
+        <div class="field">
+          <label for="nameInput" class="field-label"><span>Full Name</span></label>
+          <input type="text" id="nameInput" class="input" placeholder="Jane Doe" autocomplete="name">
+        </div>
+
+        <div class="field">
+          <label for="titleInput" class="field-label"><span>Job Title / Role</span></label>
+          <input type="text" id="titleInput" class="input" placeholder="Director of Operations" autocomplete="organization-title">
+        </div>
+
+        <div class="field">
+          <label for="orgInput" class="field-label"><span>Organization / Company</span></label>
+          <input type="text" id="orgInput" class="input" placeholder="Organization Name" autocomplete="organization">
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <label for="emailInput" class="field-label"><span>Email Address</span></label>
+          <input type="email" id="emailInput" class="input" placeholder="jane@example.com" autocomplete="email" inputmode="email">
+        </div>
+
+        <div class="field">
+          <label for="phoneInput" class="field-label"><span>Phone Number</span></label>
+          <input type="tel" id="phoneInput" class="input" placeholder="555-123-4567" autocomplete="tel" inputmode="tel">
+        </div>
+
+        <div class="field">
+          <label for="websiteInput" class="field-label"><span>Website</span></label>
+          <input type="text" id="websiteInput" class="input" placeholder="example.com" inputmode="url">
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <label for="facebookInput" class="field-label"><span>Facebook URL</span></label>
+          <input type="text" id="facebookInput" class="input" placeholder="https://facebook.com/page" inputmode="url">
+        </div>
+
+        <div class="field">
+          <label for="instagramInput" class="field-label"><span>Instagram URL</span></label>
+          <input type="text" id="instagramInput" class="input" placeholder="https://instagram.com/username" inputmode="url">
+        </div>
+
+        <div class="field">
+          <label for="linkedinInput" class="field-label"><span>LinkedIn URL</span></label>
+          <input type="text" id="linkedinInput" class="input" placeholder="https://linkedin.com/in/username" inputmode="url">
+        </div>
+
+        <div class="field">
+          <label for="youtubeInput" class="field-label"><span>YouTube URL</span></label>
+          <input type="text" id="youtubeInput" class="input" placeholder="https://youtube.com/@channel" inputmode="url">
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <div class="field-label">
+            <label for="accentColorPicker">Accent Color</label>
+            <button type="button" id="resetColorBtn" class="text-link-btn" disabled>Reset</button>
+          </div>
+          <div class="color-picker-row">
+            <input
+              type="color"
+              id="accentColorPicker"
+              class="color-swatch-input"
+              value="#49515d"
+              aria-label="Pick accent color"
+            >
+            <input
+              type="text"
+              id="accentColorHex"
+              class="input color-hex-input"
+              value="#49515d"
+              maxlength="7"
+              spellcheck="false"
+              aria-label="Accent hex color"
+            >
+          </div>
+          <div id="colorPresets" class="color-presets" aria-label="Preset accent colors"></div>
+          <div class="field-hint">Styles the divider lines and website link.</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <span class="field-label"><span>Profile Photo</span></span>
+          <input type="file" id="photoFileInput" accept="image/*" class="hidden">
+          <div class="photo-actions-row">
+            <button type="button" id="uploadPhotoBtn" class="btn btn-secondary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <span id="uploadPhotoBtnLabel">Upload Photo</span>
+            </button>
+            <button type="button" id="removePhotoBtn" class="btn btn-secondary" disabled>
+              <span>Remove Photo</span>
+            </button>
+          </div>
+          <div class="field-hint">Crop and zoom your headshot after selecting an image.</div>
+          <div id="uploadStatus" class="upload-status hidden" role="status"></div>
+        </div>
+      </section>
+
+      <!-- Step 2: Live Preview -->
+      <section class="card preview-card" aria-label="Email signature preview">
+        <div class="preview-header">
+          <h2 class="card-heading">
+            <span class="section-step">2</span>
+            Preview
+          </h2>
+        </div>
+
+        <div class="email-frame">
+          <div class="email-frame-meta">
+            <div><strong>To:</strong> recipient@example.com</div>
+            <div><strong>Subject:</strong> Quick follow-up</div>
+          </div>
+          <div class="email-frame-body">
+            <div id="previewEmpty" class="placeholder-state">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.45;"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              <p>Enter any field on the left to preview your signature</p>
+            </div>
+
+            <div id="previewContent" class="hidden">
+              <div id="signaturePreview" class="signature-canvas"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Step 3: Install Buttons -->
+    <section id="installSection" class="card install-card" aria-label="Install email signature">
+      <div class="install-header">
+        <h2 class="card-heading" style="margin-bottom:0;">
+          <span class="section-step">3</span>
+          Install
+        </h2>
+        <p>Click your email app below to open step-by-step instructions and copy your formatted signature.</p>
+      </div>
+
+      <div id="clientGrid" class="client-grid"></div>
+    </section>
+
+    <!-- Step 4: Test -->
+    <section id="testSection" class="card install-card" aria-label="Test email signature">
+      <div class="install-header" style="border-bottom:none;padding-bottom:20px;">
+        <h2 class="card-heading" style="margin-bottom:0;">
+          <span class="section-step">4</span>
+          Test
+        </h2>
+        <p>Send a test email to a personal email account or a coworker to make sure your photo, links, and formatting look right.</p>
+      </div>
+    </section>
+
+    <!-- Troubleshooting -->
+    <details class="card faq-card">
+      <summary>
+        <span>Common Questions &amp; Troubleshooting</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </summary>
+      <div class="faq-list">
+        <div class="faq-item">
+          <strong>What happens if I leave a field blank?</strong>
+          <p>Any empty field is excluded automatically—no blank lines, icons, or empty divider borders appear in your signature.</p>
+        </div>
+        <div class="faq-item">
+          <strong>Why does the background stay white?</strong>
+          <p>The signature uses standard light-mode inline styles so it renders reliably across Gmail, Apple Mail, and Outlook for recipients.</p>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <!-- Client Install Instructions Popup -->
+  <div id="installModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="installModalTitle" class="modal-title">Install Instructions</h3>
+          <p id="installModalSubtitle" class="modal-subtitle"></p>
+        </div>
+        <button type="button" id="closeModalBtn" class="icon-btn" aria-label="Close instructions">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="installModalBody" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" id="modalDoneBtn" class="btn btn-secondary">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Crop & Zoom Modal -->
+  <div id="cropModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cropModalTitle">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="cropModalTitle" class="modal-title">Adjust Photo Crop</h3>
+          <p class="modal-subtitle">Drag to reposition and use the slider to zoom.</p>
+        </div>
+        <button type="button" id="closeCropModalBtn" class="icon-btn" aria-label="Cancel crop">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="crop-stage-wrap">
+          <div id="cropViewport" class="crop-viewport">
+            <canvas id="cropCanvas" class="crop-canvas" width="260" height="260"></canvas>
+          </div>
+          <div class="crop-zoom-row">
+            <span class="crop-zoom-label">Zoom</span>
+            <input type="range" id="cropZoomSlider" class="crop-slider" min="1" max="3" step="0.02" value="1" aria-label="Zoom photo">
+            <span id="cropZoomVal" class="crop-zoom-val">100%</span>
+          </div>
+          <p class="crop-hint">Drag the photo to center your face inside the circle.</p>
+        </div>
+      </div>
+      <div class="modal-footer" style="gap:8px;">
+        <button type="button" id="cropCancelBtn" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="cropSaveBtn" class="btn btn-primary">Save Photo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offscreen isolated container used for reliable rich HTML copy -->
+  <div id="copySandbox" class="copy-sandbox" aria-hidden="true"></div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    window.__INITIAL_APP_DATA__ = <?!= initialDataJson ?>;
+  </script>
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'email_sig_generator_fields_v2';
+      var DEFAULT_ACCENT = '#49515d';
+      var ACCENT_PRESETS = [
+        { hex: '#49515d', label: 'Slate (Default)' },
+        { hex: '#1c2128', label: 'Charcoal' },
+        { hex: '#1d4ed8', label: 'Royal Blue' },
+        { hex: '#0f766e', label: 'Teal' },
+        { hex: '#15803d', label: 'Forest Green' },
+        { hex: '#b45309', label: 'Amber' },
+        { hex: '#b91c1c', label: 'Crimson' },
+        { hex: '#6d28d9', label: 'Purple' }
+      ];
+
+      var ICON_LAPTOP = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="12" rx="2"/><path d="M2 20h20"/></svg>';
+      var ICON_PHONE = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>';
+      var ICON_GLOBE = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
+      var ICON_MAIL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>';
+      var ICON_CHEVRON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="client-arrow"><polyline points="9 18 15 12 9 6"/></svg>';
+      var ICON_COPY = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+      var ICON_CHECK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+      var CLIENT_GUIDES = [
+        {
+          id: 'macos-mail',
+          label: 'macOS Apple Mail',
+          sub: 'Mac desktop',
+          icon: ICON_LAPTOP,
+          compileMode: 'standard',
+          subtitle: 'Formatted signature for Apple Mail on Mac',
+          steps: [
+            'Copy your formatted signature below.',
+            'Open the <strong>Mail</strong> app on your Mac.',
+            'In the menu bar, go to <strong>Mail</strong> → <strong>Settings…</strong> (or <strong>Preferences…</strong> on older macOS).',
+            'Click the <strong>Signatures</strong> tab and select your email account on the left.',
+            'Click the <strong>+</strong> button to create a new signature and give it a name.',
+            'Uncheck <strong>Always match my default message font</strong> below the preview box (important!).',
+            'Click inside the signature box on the right, press <code>⌘ + A</code> then <code>Delete</code>, and press <code>⌘ + V</code> to paste.',
+            'Close the Settings window — Apple Mail saves automatically. Select your new signature in the <strong>Choose Signature</strong> dropdown.'
+          ],
+          tip: 'Apple Mail sometimes hides external images while editing in Settings. Send yourself a test email to confirm your photo and icons display!'
+        },
+        {
+          id: 'ios-mail',
+          label: 'iOS Apple Mail',
+          sub: 'iPhone & iPad',
+          icon: ICON_PHONE,
+          compileMode: 'ios',
+          subtitle: 'Auto-compiled formatted paste for iPhone & iPad Mail',
+          steps: [
+            'Copy your formatted signature below (ready to paste directly into iOS Mail).',
+            'Open the <strong>Settings</strong> app on your iPhone or iPad.',
+            'Go to <strong>Apps</strong> → <strong>Mail</strong> (on iOS 17 or earlier, just tap <strong>Mail</strong>).',
+            'Scroll to the bottom and tap <strong>Signature</strong>.',
+            'Choose <strong>All Accounts</strong> or <strong>Per Account</strong> (and select your email account).',
+            'Delete the default "Sent from my iPhone" text, tap in the box, and tap <strong>Paste</strong>.',
+            '<strong>Important:</strong> Immediately <strong>shake your iPhone</strong> (or swipe left with three fingers) and tap <strong>Undo</strong> on the "Undo Change Attributes" popup so iOS restores the exact original fonts, colors, and spacing!',
+            'Tap back to save and send yourself a test email to verify.'
+          ],
+          tip: 'Skipping the Shake → Undo step often causes iOS Mail to shrink text or add blue underlines to your phone number and email link.'
+        },
+        {
+          id: 'gmail-web',
+          label: 'Gmail Website',
+          sub: 'Web browser',
+          icon: ICON_GLOBE,
+          compileMode: 'standard',
+          subtitle: 'Formatted rich HTML signature for Gmail on the web',
+          steps: [
+            'Copy your formatted signature below.',
+            'Open <strong>Gmail</strong> in your web browser and click the <strong>Settings gear</strong> (top right) → <strong>See all settings</strong>.',
+            'Stay on the <strong>General</strong> tab and scroll down to the <strong>Signature</strong> section.',
+            'Click <strong>Create new</strong>, enter a signature name, and click <strong>Create</strong>.',
+            'Click inside the signature editor box on the right and press <code>Ctrl + V</code> (Windows) or <code>⌘ + V</code> (Mac) to paste.',
+            'Under <strong>Signature defaults</strong>, select your new signature for <strong>For new emails use</strong> (and optionally for replies/forwards).',
+            'Scroll to the very bottom of the page and click <strong>Save Changes</strong>.'
+          ],
+          tip: 'After saving, your rich signature can automatically be used by the Gmail mobile app too — open the Gmail App instructions to finish that step!'
+        },
+        {
+          id: 'gmail-app',
+          label: 'Gmail App',
+          sub: 'iOS & Android',
+          icon: ICON_PHONE,
+          compileMode: 'standard',
+          subtitle: 'Syncs your rich signature from the Gmail Website',
+          steps: [
+            'First, install your signature on the <strong>Gmail Website</strong> (copy it below, then paste into Gmail Settings → Signature on a computer browser and click <strong>Save Changes</strong>).',
+            'Open the <strong>Gmail app</strong> on your phone or tablet.',
+            'Tap the <strong>menu icon (≡)</strong> in the top-left corner and scroll down to <strong>Settings</strong>.',
+            'On <strong>iPhone/iPad:</strong> tap your email account → <strong>Signature settings</strong> → turn <strong>Mobile Signature</strong> <strong>OFF</strong>.<br>On <strong>Android:</strong> tap your email account → <strong>Mobile signature</strong> → clear the text and tap <strong>OK</strong>.',
+            'That\'s it! It won\'t appear inside the mobile compose box, <strong>but recipients will automatically receive your full formatted signature</strong>.'
+          ],
+          tip: 'Send a test email from the Gmail app to another email address and view the received message to verify.'
+        },
+        {
+          id: 'outlook-classic',
+          label: 'Outlook Classic',
+          sub: 'Windows desktop',
+          icon: ICON_MAIL,
+          compileMode: 'outlook-classic',
+          subtitle: 'Compiled with Microsoft Word/MSO spacing fixes',
+          steps: [
+            'Copy your formatted signature below.',
+            'Open <strong>Outlook Classic</strong> and go to <strong>File</strong> → <strong>Options</strong> → <strong>Mail</strong> → <strong>Signatures…</strong>',
+            'Select your email account at the top right, then click <strong>New</strong> and give your signature a name.',
+            'Click inside the <strong>Edit signature</strong> box and press <code>Ctrl + V</code> to paste.',
+            'If a small paste icon appears, choose <strong>Keep Source Formatting</strong>.',
+            'Under <strong>Choose default signature</strong>, pick your signature for <strong>New messages</strong> (and replies if desired).',
+            'Click <strong>OK</strong> twice to save.'
+          ],
+          tip: 'If anything shifts slightly on paste, make sure Keep Source Formatting is selected when pasting into Outlook Classic.'
+        },
+        {
+          id: 'outlook-modern',
+          label: 'Outlook Modern',
+          sub: 'New Outlook & Web',
+          icon: ICON_MAIL,
+          compileMode: 'standard',
+          subtitle: 'Formatted signature for New Outlook and outlook.office.com',
+          steps: [
+            'Copy your formatted signature below.',
+            'Open <strong>New Outlook</strong> or <strong>Outlook on the Web</strong>.',
+            'Click the <strong>Settings gear</strong> (top right).',
+            'Go to <strong>Account</strong> → <strong>Signatures</strong>.',
+            'Click <strong>+ New signature</strong> and enter a name for it.',
+            'Click inside the signature editor box and press <code>Ctrl + V</code> (Windows) or <code>⌘ + V</code> (Mac) to paste.',
+            'Under <strong>Select default signatures</strong>, choose your signature for <strong>For new messages</strong> (and optionally replies/forwards).',
+            'Click <strong>Save</strong>.'
+          ],
+          tip: 'Send yourself a test message to verify your photo, links, and divider lines display nicely.'
+        },
+        {
+          id: 'outlook-ios',
+          label: 'Outlook iOS',
+          sub: 'iPhone & iPad',
+          icon: ICON_PHONE,
+          compileMode: 'ios',
+          subtitle: 'Auto-compiled formatted paste for Outlook Mobile',
+          steps: [
+            'Copy your formatted signature below.',
+            'Open the <strong>Outlook</strong> app on your iPhone or iPad.',
+            'Tap your <strong>profile photo / initials</strong> in the top-left corner.',
+            'Tap the <strong>Settings gear</strong> at the bottom left.',
+            'Scroll to <strong>Mail</strong> and tap <strong>Signature</strong>.',
+            'If you have multiple accounts, toggle on <strong>Per Account Signature</strong> and pick your account.',
+            'Delete "Get Outlook for iOS", tap inside the box, and tap <strong>Paste</strong>.',
+            'Tap back to save and send yourself a quick test email!'
+          ],
+          tip: 'If your photo doesn\'t appear in the Outlook editor preview right after pasting, send a test email to yourself to confirm it renders.'
+        },
+        {
+          id: 'windows-mail',
+          label: 'Mail App (Windows)',
+          sub: 'Windows 10 & 11',
+          icon: ICON_LAPTOP,
+          compileMode: 'standard',
+          subtitle: 'Formatted signature for Windows Mail / New Outlook',
+          steps: [
+            'Copy your formatted signature below.',
+            '<strong>Windows 11 (New Outlook / Mail):</strong> Open Mail/Outlook → click the <strong>Settings gear</strong> (top right) → <strong>Account</strong> → <strong>Signatures</strong> → click <strong>+ New signature</strong> → enter a name → press <code>Ctrl + V</code> → click <strong>Save</strong>.',
+            '<strong>Legacy Windows 10/11 Mail app:</strong> Open Mail → click the <strong>Settings gear</strong> (bottom left) → <strong>Signature</strong> → toggle <strong>Use an email signature</strong> ON → pick your account → delete the default text → press <code>Ctrl + V</code> → click <strong>Save</strong>.',
+            'Set your new signature as the default for new messages if prompted.'
+          ],
+          tip: 'Switching to New Outlook for Windows gives the cleanest border and spacing match if you are still on legacy Windows Mail.'
+        }
+      ];
+
+      var SOCIAL_PLATFORMS = [
+        { key: 'facebook', label: 'Facebook' },
+        { key: 'instagram', label: 'Instagram' },
+        { key: 'linkedin', label: 'LinkedIn' },
+        { key: 'youtube', label: 'YouTube' }
+      ];
+
+      // App State (no hardcoded fallback icon URLs)
+      var state = {
+        icons: {},
+        fields: {
+          name: '',
+          title: '',
+          organization: '',
+          email: '',
+          phone: '',
+          website: '',
+          facebook: '',
+          instagram: '',
+          linkedin: '',
+          youtube: '',
+          accentColor: DEFAULT_ACCENT,
+          photoUrl: '',
+          previewPhotoUrl: ''
+        },
+        uploadingPhoto: false,
+        cropSession: null,
+        activeModalClientId: null
+      };
+
+      var els = {
+        clearAllBtn: document.getElementById('clearAllBtn'),
+        warningBanner: document.getElementById('warningBanner'),
+        warningText: document.getElementById('warningText'),
+        nameInput: document.getElementById('nameInput'),
+        titleInput: document.getElementById('titleInput'),
+        orgInput: document.getElementById('orgInput'),
+        emailInput: document.getElementById('emailInput'),
+        phoneInput: document.getElementById('phoneInput'),
+        websiteInput: document.getElementById('websiteInput'),
+        facebookInput: document.getElementById('facebookInput'),
+        instagramInput: document.getElementById('instagramInput'),
+        linkedinInput: document.getElementById('linkedinInput'),
+        youtubeInput: document.getElementById('youtubeInput'),
+        accentColorPicker: document.getElementById('accentColorPicker'),
+        accentColorHex: document.getElementById('accentColorHex'),
+        resetColorBtn: document.getElementById('resetColorBtn'),
+        colorPresets: document.getElementById('colorPresets'),
+        photoFileInput: document.getElementById('photoFileInput'),
+        uploadPhotoBtn: document.getElementById('uploadPhotoBtn'),
+        uploadPhotoBtnLabel: document.getElementById('uploadPhotoBtnLabel'),
+        removePhotoBtn: document.getElementById('removePhotoBtn'),
+        uploadStatus: document.getElementById('uploadStatus'),
+        cropModal: document.getElementById('cropModal'),
+        closeCropModalBtn: document.getElementById('closeCropModalBtn'),
+        cropViewport: document.getElementById('cropViewport'),
+        cropCanvas: document.getElementById('cropCanvas'),
+        cropZoomSlider: document.getElementById('cropZoomSlider'),
+        cropZoomVal: document.getElementById('cropZoomVal'),
+        cropCancelBtn: document.getElementById('cropCancelBtn'),
+        cropSaveBtn: document.getElementById('cropSaveBtn'),
+        previewEmpty: document.getElementById('previewEmpty'),
+        previewContent: document.getElementById('previewContent'),
+        signaturePreview: document.getElementById('signaturePreview'),
+        clientGrid: document.getElementById('clientGrid'),
+        installModal: document.getElementById('installModal'),
+        installModalTitle: document.getElementById('installModalTitle'),
+        installModalSubtitle: document.getElementById('installModalSubtitle'),
+        installModalBody: document.getElementById('installModalBody'),
+        closeModalBtn: document.getElementById('closeModalBtn'),
+        modalDoneBtn: document.getElementById('modalDoneBtn'),
+        copySandbox: document.getElementById('copySandbox'),
+        toast: document.getElementById('toast')
+      };
+
+      var INPUT_MAP = [
+        [els.nameInput, 'name'],
+        [els.titleInput, 'title'],
+        [els.orgInput, 'organization'],
+        [els.emailInput, 'email'],
+        [els.phoneInput, 'phone'],
+        [els.websiteInput, 'website'],
+        [els.facebookInput, 'facebook'],
+        [els.instagramInput, 'instagram'],
+        [els.linkedinInput, 'linkedin'],
+        [els.youtubeInput, 'youtube']
+      ];
+
+      /* --------------------------- Color Helpers ------------------------- */
+
+      function normalizeHexColor(raw) {
+        var str = String(raw || '').trim().toLowerCase();
+        if (!str) return null;
+        if (str.charAt(0) !== '#') str = '#' + str;
+        if (/^#[0-9a-f]{3}$/.test(str)) {
+          return (
+            '#' +
+            str.charAt(1) + str.charAt(1) +
+            str.charAt(2) + str.charAt(2) +
+            str.charAt(3) + str.charAt(3)
+          );
+        }
+        if (/^#[0-9a-f]{6}$/.test(str)) {
+          return str;
+        }
+        return null;
+      }
+
+      function hexToRgbString(hex, withSpaces) {
+        var clean = normalizeHexColor(hex) || DEFAULT_ACCENT;
+        var r = parseInt(clean.slice(1, 3), 16);
+        var g = parseInt(clean.slice(3, 5), 16);
+        var b = parseInt(clean.slice(5, 7), 16);
+        var sep = withSpaces ? ', ' : ',';
+        return 'rgb(' + r + sep + g + sep + b + ')';
+      }
+
+      function setAccentColor(hex, skipSave) {
+        var valid = normalizeHexColor(hex) || DEFAULT_ACCENT;
+        state.fields.accentColor = valid;
+        els.accentColorPicker.value = valid;
+        els.accentColorHex.value = valid;
+        els.resetColorBtn.disabled = valid === DEFAULT_ACCENT;
+
+        var presetBtns = els.colorPresets.querySelectorAll('.color-preset-btn');
+        for (var i = 0; i < presetBtns.length; i++) {
+          presetBtns[i].classList.toggle(
+            'is-active',
+            presetBtns[i].getAttribute('data-hex') === valid
+          );
+        }
+
+        if (!skipSave) {
+          saveFieldsToStorage();
+        }
+        renderAll();
+      }
+
+      function renderColorPresets() {
+        var html = '';
+        ACCENT_PRESETS.forEach(function (p) {
+          html +=
+            '<button type="button" class="color-preset-btn' +
+            (p.hex === state.fields.accentColor ? ' is-active' : '') +
+            '" style="background:' +
+            p.hex +
+            ';" data-hex="' +
+            p.hex +
+            '" title="' +
+            escapeHtml(p.label + ' (' + p.hex + ')') +
+            '" aria-label="' +
+            escapeHtml(p.label) +
+            '"></button>';
+        });
+        els.colorPresets.innerHTML = html;
+      }
+
+      /* ---------------------- LocalStorage Persistence ------------------- */
+
+      function hasCustomSavedState() {
+        return hasAnySignatureData() || state.fields.accentColor !== DEFAULT_ACCENT;
+      }
+
+      function saveFieldsToStorage() {
+        try {
+          if (!window.localStorage) return;
+          if (!hasCustomSavedState()) {
+            window.localStorage.removeItem(STORAGE_KEY);
+            return;
+          }
+          var payload = {};
+          INPUT_MAP.forEach(function (pair) {
+            payload[pair[1]] = state.fields[pair[1]] || '';
+          });
+          payload.accentColor = state.fields.accentColor || DEFAULT_ACCENT;
+          payload.photoUrl = state.fields.photoUrl || '';
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (e) {
+          // Ignore storage quota or iframe third-party storage restrictions
+        }
+      }
+
+      function restoreSavedFields() {
+        try {
+          if (!window.localStorage) return;
+          var raw =
+            window.localStorage.getItem(STORAGE_KEY) ||
+            window.localStorage.getItem('email_sig_generator_fields_v1');
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return;
+
+          INPUT_MAP.forEach(function (pair) {
+            var key = pair[1];
+            var val = typeof parsed[key] === 'string' ? parsed[key] : '';
+            state.fields[key] = val;
+            pair[0].value = val;
+          });
+
+          if (typeof parsed.accentColor === 'string') {
+            var restoredHex = normalizeHexColor(parsed.accentColor) || DEFAULT_ACCENT;
+            state.fields.accentColor = restoredHex;
+            els.accentColorPicker.value = restoredHex;
+            els.accentColorHex.value = restoredHex;
+            els.resetColorBtn.disabled = restoredHex === DEFAULT_ACCENT;
+          }
+
+          if (typeof parsed.photoUrl === 'string' && parsed.photoUrl.trim()) {
+            state.fields.photoUrl = parsed.photoUrl.trim();
+            state.fields.previewPhotoUrl = withCacheBust(state.fields.photoUrl);
+          }
+        } catch (e) {
+          // Ignore corrupt JSON or blocked storage
+        }
+      }
+
+      function clearSavedFields() {
+        try {
+          if (window.localStorage) {
+            window.localStorage.removeItem(STORAGE_KEY);
+            window.localStorage.removeItem('email_sig_generator_fields_v1');
+          }
+        } catch (e) {
+          // Ignore blocked storage
+        }
+      }
+
+      /* ----------------------------- Helpers ----------------------------- */
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function withCacheBust(url) {
+        if (!url || url.indexOf('data:') === 0) return url || '';
+        var sep = url.indexOf('?') === -1 ? '?' : '&';
+        return url + sep + 't=' + Date.now();
+      }
+
+      function normalizePhone(raw) {
+        var trimmed = String(raw || '').trim();
+        if (!trimmed) return { display: '', href: '' };
+
+        var extMatch = trimmed.match(/(\s*(?:ext\.?|x)\s*\d+.*)$/i);
+        var extText = extMatch ? extMatch[1] : '';
+        var mainPart = extMatch ? trimmed.slice(0, extMatch.index).trim() : trimmed;
+        var digits = mainPart.replace(/\D/g, '');
+
+        if (digits.length === 10) {
+          var formatted = digits.slice(0, 3) + '-' + digits.slice(3, 6) + '-' + digits.slice(6);
+          return { display: formatted + extText, href: 'tel:' + digits };
+        }
+        if (digits.length === 11 && digits.charAt(0) === '1') {
+          var local = digits.slice(1);
+          var fmt = local.slice(0, 3) + '-' + local.slice(3, 6) + '-' + local.slice(6);
+          return { display: fmt + extText, href: 'tel:+1' + local };
+        }
+        return {
+          display: trimmed,
+          href: digits ? 'tel:' + (mainPart.charAt(0) === '+' ? '+' : '') + digits : 'tel:' + trimmed
+        };
+      }
+
+      function normalizeWebsite(raw) {
+        var trimmed = String(raw || '').trim();
+        if (!trimmed) return { display: '', href: '' };
+
+        var href = /^https?:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed;
+        var display = trimmed
+          .replace(/^https?:\/\//i, '')
+          .replace(/^www\./i, '')
+          .replace(/\/+$/, '');
+
+        return { display: display || trimmed, href: href };
+      }
+
+      function normalizeSocialUrl(raw, platform) {
+        var trimmed = String(raw || '').trim();
+        if (!trimmed) return '';
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+
+        if (trimmed.indexOf('.') === -1) {
+          var handle = trimmed.replace(/^@+/, '');
+          if (platform === 'facebook') return 'https://www.facebook.com/' + handle;
+          if (platform === 'instagram') return 'https://www.instagram.com/' + handle + '/';
+          if (platform === 'linkedin') return 'https://www.linkedin.com/in/' + handle + '/';
+          if (platform === 'youtube') return 'https://www.youtube.com/@' + handle;
+        }
+        return 'https://' + trimmed;
+      }
+
+      function hasAnySignatureData() {
+        var f = state.fields;
+        return !!(
+          f.name.trim() ||
+          f.title.trim() ||
+          f.organization.trim() ||
+          f.email.trim() ||
+          f.phone.trim() ||
+          f.website.trim() ||
+          f.facebook.trim() ||
+          f.instagram.trim() ||
+          f.linkedin.trim() ||
+          f.youtube.trim() ||
+          f.photoUrl.trim()
+        );
+      }
+
+      function getClientById(id) {
+        for (var i = 0; i < CLIENT_GUIDES.length; i++) {
+          if (CLIENT_GUIDES[i].id === id) return CLIENT_GUIDES[i];
+        }
+        return CLIENT_GUIDES[0];
+      }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          els.toast.classList.remove('is-visible');
+        }, 2800);
+      }
+
+      /* ---------------------- Signature HTML Compiler -------------------- */
+
+      function compileSignatureHtml(fields, mode) {
+        if (!fields || !hasAnySignatureData()) return '';
+
+        var icons = state.icons || {};
+        var isOutlookClassic = mode === 'outlook-classic';
+        var isIos = mode === 'ios';
+
+        var nameRaw = fields.name.trim();
+        var titleRaw = fields.title.trim();
+        var orgRaw = fields.organization.trim();
+        var emailRaw = fields.email.trim();
+        var phone = normalizePhone(fields.phone);
+        var website = normalizeWebsite(fields.website);
+        var accentHex = normalizeHexColor(fields.accentColor) || DEFAULT_ACCENT;
+        var rawPhoto =
+          mode === 'preview' && fields.previewPhotoUrl
+            ? fields.previewPhotoUrl
+            : fields.photoUrl;
+
+        var activeSocials = [];
+        SOCIAL_PLATFORMS.forEach(function (plat) {
+          var url = normalizeSocialUrl(fields[plat.key], plat.key);
+          var iconUrl = icons[plat.key] || '';
+          if (url && iconUrl) {
+            activeSocials.push({
+              label: plat.label,
+              url: escapeHtml(url),
+              iconUrl: escapeHtml(iconUrl)
+            });
+          }
+        });
+
+        var hasIdentity = !!(nameRaw || titleRaw || orgRaw);
+        var hasContact = !!(emailRaw || phone.display || website.href);
+        var hasSocial = activeSocials.length > 0;
+
+        var cBlack = isOutlookClassic ? '#000000' : 'rgb(0,0,0)';
+        var cText = isOutlookClassic ? '#333333' : 'rgb(51,51,51)';
+        var cTextCell = isOutlookClassic ? '#333333' : 'rgb(51,51,50)';
+        var cAccent = isOutlookClassic ? accentHex : hexToRgbString(accentHex, false);
+        var cBorder = isOutlookClassic ? accentHex : hexToRgbString(accentHex, true);
+        var msoTable = isOutlookClassic ? ' mso-table-lspace:0pt; mso-table-rspace:0pt;' : '';
+        var msoLine = isOutlookClassic ? ' mso-line-height-rule:exactly;' : '';
+        var noUnderline = isOutlookClassic
+          ? 'text-decoration: none;'
+          : 'text-decoration: none !important;';
+        var imgReset = isOutlookClassic
+          ? 'display: block; border: 0; outline: none; text-decoration: none;'
+          : 'display: block; border: 0px;';
+        var linkColorSuffix = isIos ? ' !important' : '';
+
+        function buildContactRow(iconUrl, altText, href, displayText, color, isBold) {
+          var weightStyle = isBold ? ' font-weight: 700;' : '';
+          var row = '<tr>';
+          if (iconUrl) {
+            row +=
+              '<td valign="middle" style="padding: 1px 5px 1px 0px; vertical-align: middle;">' +
+              '<p style="margin: 1px;"><img src="' +
+              escapeHtml(iconUrl) +
+              '" alt="' +
+              escapeHtml(altText) +
+              '" width="15" height="15" style="' +
+              imgReset +
+              ' margin: 0px; width: 15px; height: 15px;"></p></td>';
+          }
+          row +=
+            '<td style="font-family: Arial, sans-serif; font-size: 14px; line-height: 18px;' +
+            msoLine +
+            ' white-space: nowrap; color: ' +
+            color +
+            (isOutlookClassic ? '' : ' !important') +
+            ';' +
+            weightStyle +
+            ' padding: 1px 0px; vertical-align: middle;">' +
+            '<p style="margin: 1px;"><a href="' +
+            escapeHtml(href) +
+            '" target="_blank" style="font-family: Arial, sans-serif; font-size: 14px; line-height: 18px;' +
+            msoLine +
+            ' white-space: nowrap; color: ' +
+            color +
+            linkColorSuffix +
+            ';' +
+            weightStyle +
+            ' ' +
+            noUnderline +
+            '"><span style="font-family: Arial, sans-serif; font-size: 14px; line-height: 18px;' +
+            msoLine +
+            ' white-space: nowrap; color: ' +
+            color +
+            linkColorSuffix +
+            ';' +
+            weightStyle +
+            ' ' +
+            noUnderline +
+            '">' +
+            escapeHtml(displayText) +
+            '</span></a></p></td></tr>';
+          return row;
+        }
+
+        var html =
+          '<table cellpadding="0" cellspacing="0" border="0" style="margin: 0px; border-collapse: collapse;' +
+          msoTable +
+          (isOutlookClassic ? '' : ' text-decoration: none !important;') +
+          '">';
+
+        // 1. Profile Photo Row
+        if (rawPhoto) {
+          var photoBottomPad = hasIdentity || hasContact || hasSocial ? '13px' : '0px';
+          html +=
+            '<tr><td style="padding: 0px 1px ' + photoBottomPad + ' 0px;">' +
+            '<table cellpadding="0" cellspacing="0" border="0" style="margin: 0px; border-collapse: collapse;' +
+            msoTable +
+            '"><tr><td style="padding: 0px 1px 0px 0px;">' +
+            '<p style="margin: 1px;">' +
+            '<img src="' +
+            escapeHtml(rawPhoto) +
+            '" alt="Profile Picture" width="112" height="112" style="' +
+            imgReset +
+            ' width: 112px; height: 112px; max-width: 112px; border-radius: 50%; object-fit: cover;">' +
+            '</p></td></tr></table></td></tr>';
+        }
+
+        // 2. Identity Row (Name, Title, Organization)
+        if (hasIdentity) {
+          var identityBottomPad = hasContact || hasSocial ? '16px' : '0px';
+          html +=
+            '<tr><td style="padding: 0px 1px ' + identityBottomPad + ' 0px; font-family: Arial, sans-serif; font-size: 14px; line-height: 18px;' +
+            msoLine +
+            ' white-space: nowrap;">';
+
+          if (nameRaw) {
+            html +=
+              '<p style="font-family: Arial, sans-serif; font-size: 14px; line-height: 18px;' +
+              msoLine +
+              ' font-weight: 700; color: ' +
+              cBlack +
+              '; margin: 1px; white-space: nowrap;">' +
+              escapeHtml(nameRaw) +
+              '</p>';
+          }
+          if (titleRaw) {
+            html +=
+              '<p style="font-family: Arial, sans-serif; font-size: 14px; line-height: 18px;' +
+              msoLine +
+              ' white-space: nowrap; color: ' +
+              cText +
+              '; margin: 1px;">' +
+              escapeHtml(titleRaw) +
+              '</p>';
+          }
+          if (orgRaw) {
+            html +=
+              '<p style="font-family: Arial, sans-serif; font-size: 14px; line-height: 18px;' +
+              msoLine +
+              ' white-space: nowrap; color: ' +
+              cText +
+              '; margin: 1px;">' +
+              escapeHtml(orgRaw) +
+              '</p>';
+          }
+          html += '</td></tr>';
+        }
+
+        // 3. Contact Info Block (Email, Phone, Website)
+        if (hasContact) {
+          html +=
+            '<tr><td style="padding: 0px 1px 0px 0px;">' +
+            '<table cellpadding="0" cellspacing="0" border="0" style="margin: 0px; border-collapse: collapse;' +
+            msoTable +
+            '"><tr><td style="padding: 13px 1px 13px 0px; border-top: 1px solid ' +
+            cBorder +
+            '; border-bottom: 1px solid ' +
+            cBorder +
+            ';">' +
+            '<table cellpadding="0" cellspacing="0" border="0" style="margin: 0px; border-collapse: collapse;' +
+            msoTable +
+            '">';
+
+          if (emailRaw) {
+            html += buildContactRow(icons.email, emailRaw, 'mailto:' + emailRaw, emailRaw, cTextCell, false);
+          }
+          if (phone.display) {
+            html += buildContactRow(icons.phone, phone.display, phone.href, phone.display, cTextCell, false);
+          }
+          if (website.href) {
+            html += buildContactRow(icons.website, website.display, website.href, website.display, cAccent, true);
+          }
+
+          html += '</table></td></tr></table></td></tr>';
+        }
+
+        // 4. Social Icons Row (Facebook, Instagram, LinkedIn, YouTube)
+        if (hasSocial) {
+          var socialTopPad = rawPhoto || hasIdentity || hasContact ? '16px' : '0px';
+          html +=
+            '<tr><td style="padding: 0px 1px 0px 0px;">' +
+            '<table cellpadding="0" cellspacing="0" border="0" style="margin: 0px; border-collapse: collapse;' +
+            msoTable +
+            '"><tr>';
+
+          activeSocials.forEach(function (soc) {
+            html +=
+              '<td style="font-size: 0px; line-height: 0px; padding: ' + socialTopPad + ' 1px 0px 0px;">' +
+              '<p style="margin: 1px;"><a href="' +
+              soc.url +
+              '" target="_blank" style="' +
+              noUnderline +
+              '"><img src="' +
+              soc.iconUrl +
+              '" alt="' +
+              escapeHtml(soc.label) +
+              '" width="25" height="25" style="' +
+              imgReset +
+              ' margin: 0px; width: 25px; height: 25px;"></a></p></td>' +
+              '<td width="4" style="padding: 0px 0px 1px;"></td>';
+          });
+
+          html += '</tr></table></td></tr>';
+        }
+
+        html += '</table>';
+        return html;
+      }
+
+      function buildPlainTextSignature(fields) {
+        var lines = [];
+        if (fields.name.trim()) lines.push(fields.name.trim());
+        if (fields.title.trim()) lines.push(fields.title.trim());
+        if (fields.organization.trim()) lines.push(fields.organization.trim());
+
+        var contact = [];
+        if (fields.email.trim()) contact.push(fields.email.trim());
+        var p = normalizePhone(fields.phone);
+        if (p.display) contact.push(p.display);
+        var w = normalizeWebsite(fields.website);
+        if (w.display) contact.push(w.display);
+        if (contact.length) lines.push(contact.join(' | '));
+
+        return lines.join('\n');
+      }
+
+      /* ------------------------ Clipboard Engine ------------------------- */
+
+      function copyRichSignature(mode, triggerBtn) {
+        if (!hasAnySignatureData()) return;
+        var html = compileSignatureHtml(state.fields, mode);
+        var plain = buildPlainTextSignature(state.fields);
+
+        var done = function (ok) {
+          if (ok) {
+            showToast('Signature copied! Ready to paste.');
+            if (triggerBtn) {
+              var origHtml = triggerBtn.getAttribute('data-orig-html') || triggerBtn.innerHTML;
+              triggerBtn.setAttribute('data-orig-html', origHtml);
+              triggerBtn.classList.add('is-copied');
+              triggerBtn.innerHTML = ICON_CHECK + '<span>Copied! Ready to Paste</span>';
+              setTimeout(function () {
+                triggerBtn.classList.remove('is-copied');
+                triggerBtn.innerHTML = origHtml;
+              }, 2200);
+            }
+          } else {
+            showToast('Copy was blocked by your browser. Please try another browser.');
+          }
+        };
+
+        if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+          try {
+            var item = new ClipboardItem({
+              'text/html': new Blob([html], { type: 'text/html' }),
+              'text/plain': new Blob([plain], { type: 'text/plain' })
+            });
+            navigator.clipboard
+              .write([item])
+              .then(function () {
+                done(true);
+              })
+              .catch(function () {
+                done(copyViaSelection(html));
+              });
+            return;
+          } catch (e) {}
+        }
+
+        done(copyViaSelection(html));
+      }
+
+      function copyViaSelection(html) {
+        var sandbox = els.copySandbox;
+        sandbox.innerHTML = html;
+
+        var selection = window.getSelection();
+        var range = document.createRange();
+        var ok = false;
+
+        try {
+          range.selectNodeContents(sandbox);
+          selection.removeAllRanges();
+          selection.addRange(range);
+          ok = document.execCommand('copy');
+        } catch (e) {
+          ok = false;
+        } finally {
+          selection.removeAllRanges();
+          sandbox.innerHTML = '';
+        }
+        return ok;
+      }
+
+      /* --------------------------- UI Rendering -------------------------- */
+
+      function renderAll() {
+        var hasData = hasAnySignatureData();
+        var compiledPreview = hasData ? compileSignatureHtml(state.fields, 'preview') : '';
+        var showSignature = !!(hasData && compiledPreview);
+
+        els.previewEmpty.classList.toggle('hidden', showSignature);
+        els.previewContent.classList.toggle('hidden', !showSignature);
+        els.signaturePreview.innerHTML = showSignature ? compiledPreview : '';
+
+        els.uploadPhotoBtn.disabled = state.uploadingPhoto;
+        if (!state.uploadingPhoto) {
+          els.uploadPhotoBtnLabel.textContent = state.fields.photoUrl ? 'Replace Photo' : 'Upload Photo';
+        }
+        els.removePhotoBtn.disabled = !state.fields.photoUrl || state.uploadingPhoto;
+
+        var clientButtons = els.clientGrid.querySelectorAll('.client-btn');
+        for (var i = 0; i < clientButtons.length; i++) {
+          clientButtons[i].disabled = !showSignature;
+        }
+      }
+
+      function setUploadStatus(text, kind) {
+        if (!text) {
+          els.uploadStatus.textContent = '';
+          els.uploadStatus.className = 'upload-status hidden';
+          return;
+        }
+        els.uploadStatus.textContent = text;
+        els.uploadStatus.className = 'upload-status' + (kind ? ' is-' + kind : '');
+      }
+
+      /* ------------------------ Photo Crop & Upload ---------------------- */
+
+      var CROP_VP = 260;
+      var CROP_OUT = 336;
+
+      function clampCropOffset(session) {
+        var img = session.img;
+        var baseScale = Math.max(CROP_VP / img.width, CROP_VP / img.height);
+        var drawW = img.width * baseScale * session.zoom;
+        var drawH = img.height * baseScale * session.zoom;
+        var maxX = Math.max(0, (drawW - CROP_VP) / 2);
+        var maxY = Math.max(0, (drawH - CROP_VP) / 2);
+        session.offsetX = Math.max(-maxX, Math.min(maxX, session.offsetX));
+        session.offsetY = Math.max(-maxY, Math.min(maxY, session.offsetY));
+        return { drawW: drawW, drawH: drawH };
+      }
+
+      function drawCropPreview() {
+        var session = state.cropSession;
+        if (!session) return;
+        var dims = clampCropOffset(session);
+        var ctx = els.cropCanvas.getContext('2d');
+        var dx = CROP_VP / 2 - dims.drawW / 2 + session.offsetX;
+        var dy = CROP_VP / 2 - dims.drawH / 2 + session.offsetY;
+
+        ctx.clearRect(0, 0, CROP_VP, CROP_VP);
+        ctx.drawImage(session.img, dx, dy, dims.drawW, dims.drawH);
+        els.cropZoomVal.textContent = Math.round(session.zoom * 100) + '%';
+      }
+
+      function exportCroppedCircleJpg(session) {
+        var dims = clampCropOffset(session);
+        var ratio = CROP_OUT / CROP_VP;
+        var canvas = document.createElement('canvas');
+        canvas.width = CROP_OUT;
+        canvas.height = CROP_OUT;
+        var ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, CROP_OUT, CROP_OUT);
+
+        var drawW = dims.drawW * ratio;
+        var drawH = dims.drawH * ratio;
+        var dx = CROP_OUT / 2 - drawW / 2 + session.offsetX * ratio;
+        var dy = CROP_OUT / 2 - drawH / 2 + session.offsetY * ratio;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(CROP_OUT / 2, CROP_OUT / 2, CROP_OUT / 2, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(session.img, dx, dy, drawW, drawH);
+        ctx.restore();
+        return canvas.toDataURL('image/jpeg', 0.9);
+      }
+
+      function openCropModal(img) {
+        state.cropSession = {
+          img: img,
+          zoom: 1,
+          offsetX: 0,
+          offsetY: 0,
+          dragging: false,
+          lastX: 0,
+          lastY: 0
+        };
+        els.cropZoomSlider.value = '1';
+        els.cropModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        drawCropPreview();
+      }
+
+      function closeCropModal() {
+        els.cropModal.classList.add('hidden');
+        els.cropViewport.classList.remove('is-dragging');
+        state.cropSession = null;
+        if (!state.activeModalClientId) {
+          document.body.style.overflow = '';
+        }
+      }
+
+      function saveCroppedPhoto() {
+        var session = state.cropSession;
+        if (!session) {
+          closeCropModal();
+          return;
+        }
+
+        var dataUrl;
+        try {
+          dataUrl = exportCroppedCircleJpg(session);
+        } catch (e) {
+          setUploadStatus('Could not crop that image.', 'error');
+          closeCropModal();
+          return;
+        }
+
+        closeCropModal();
+
+        if (window.google && google.script && google.script.run) {
+          state.uploadingPhoto = true;
+          els.uploadPhotoBtn.disabled = true;
+          els.removePhotoBtn.disabled = true;
+          els.uploadPhotoBtnLabel.textContent = 'Uploading...';
+          setUploadStatus('Uploading photo...', '');
+
+          google.script.run
+            .withSuccessHandler(function (res) {
+              state.uploadingPhoto = false;
+              if (res && res.ok && res.photoUrl) {
+                state.fields.photoUrl = res.photoUrl;
+                state.fields.previewPhotoUrl = withCacheBust(res.photoUrl);
+                saveFieldsToStorage();
+                setUploadStatus('Photo uploaded!', 'success');
+                showToast('Photo added to signature!');
+              } else {
+                setUploadStatus('Upload did not complete. Please try again.', 'error');
+              }
+              renderAll();
+            })
+            .withFailureHandler(function (err) {
+              state.uploadingPhoto = false;
+              setUploadStatus(
+                'Upload failed: ' + (err && err.message ? err.message : String(err)),
+                'error'
+              );
+              renderAll();
+            })
+            .uploadProfilePhoto(dataUrl, state.fields.name);
+          return;
+        }
+
+        state.fields.photoUrl = dataUrl;
+        state.fields.previewPhotoUrl = dataUrl;
+        saveFieldsToStorage();
+        setUploadStatus('Photo ready in preview.', 'success');
+        renderAll();
+      }
+
+      function removePhoto() {
+        if (state.uploadingPhoto) return;
+        state.fields.photoUrl = '';
+        state.fields.previewPhotoUrl = '';
+        saveFieldsToStorage();
+        setUploadStatus('', '');
+        showToast('Photo removed.');
+        renderAll();
+      }
+
+      function handlePhotoFileChange() {
+        var file = els.photoFileInput.files && els.photoFileInput.files[0];
+        els.photoFileInput.value = '';
+        if (!file) return;
+
+        if (file.type && file.type.indexOf('image/') !== 0) {
+          setUploadStatus('Please choose an image file (JPG, PNG, etc.).', 'error');
+          return;
+        }
+
+        var reader = new FileReader();
+        reader.onerror = function () {
+          setUploadStatus('Could not read the selected image file.', 'error');
+        };
+        reader.onload = function (evt) {
+          var img = new Image();
+          img.onerror = function () {
+            setUploadStatus('That file does not appear to be a valid image.', 'error');
+          };
+          img.onload = function () {
+            setUploadStatus('', '');
+            openCropModal(img);
+          };
+          img.src = evt.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /* ------------------------- Install Modal --------------------------- */
+
+      function renderClientGrid() {
+        var html = '';
+        CLIENT_GUIDES.forEach(function (client) {
+          html +=
+            '<button type="button" class="client-btn" disabled data-client="' +
+            client.id +
+            '">' +
+            '<span class="client-btn-left">' +
+            '<span class="client-icon-dot" aria-hidden="true">' +
+            client.icon +
+            '</span>' +
+            '<span class="client-btn-text">' +
+            '<span>' +
+            escapeHtml(client.label) +
+            '</span>' +
+            '<span class="client-btn-sub">' +
+            escapeHtml(client.sub) +
+            '</span>' +
+            '</span>' +
+            '</span>' +
+            ICON_CHEVRON +
+            '</button>';
+        });
+        els.clientGrid.innerHTML = html;
+      }
+
+      function openInstallModal(clientId) {
+        var client = getClientById(clientId);
+        state.activeModalClientId = client.id;
+        var hasData = hasAnySignatureData();
+
+        els.installModalTitle.textContent = client.label;
+        els.installModalSubtitle.textContent = client.subtitle;
+
+        var html = '<ol class="steps-list">';
+        client.steps.forEach(function (step, idx) {
+          html += '<li>' + step;
+          if (idx === 0) {
+            html +=
+              '<div class="inline-copy-wrap">' +
+              '<button type="button" id="inlineCopyBtn" class="btn btn-primary"' +
+              (hasData ? '' : ' disabled') +
+              '>' +
+              ICON_COPY +
+              '<span>Copy Signature</span></button></div>';
+          }
+          html += '</li>';
+        });
+        html += '</ol>';
+
+        if (client.tip) {
+          html +=
+            '<div class="tip-box">' +
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>' +
+            '<div>' +
+            escapeHtml(client.tip) +
+            '</div></div>';
+        }
+
+        els.installModalBody.innerHTML = html;
+        els.installModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+
+        var inlineCopyBtn = document.getElementById('inlineCopyBtn');
+        if (inlineCopyBtn) {
+          inlineCopyBtn.addEventListener('click', function () {
+            copyRichSignature(client.compileMode, inlineCopyBtn);
+          });
+        }
+      }
+
+      function closeInstallModal() {
+        els.installModal.classList.add('hidden');
+        state.activeModalClientId = null;
+        document.body.style.overflow = '';
+      }
+
+      /* ------------------------- Config Loading -------------------------- */
+
+      function applyAppData(data) {
+        if (data && data.ok && data.icons) {
+          state.icons = data.icons;
+        }
+        var warnings = (data && data.warnings) || [];
+        if (warnings.length) {
+          els.warningText.textContent = warnings.join(' • ');
+          els.warningBanner.classList.remove('hidden');
+        } else {
+          els.warningBanner.classList.add('hidden');
+        }
+        renderAll();
+      }
+
+      function loadConfig() {
+        if (window.__INITIAL_APP_DATA__ && window.__INITIAL_APP_DATA__.ok) {
+          applyAppData(window.__INITIAL_APP_DATA__);
+          return;
+        }
+
+        if (window.google && google.script && google.script.run) {
+          google.script.run
+            .withSuccessHandler(applyAppData)
+            .withFailureHandler(function (err) {
+              els.warningText.textContent =
+                'Could not load Drive icons: ' + (err && err.message ? err.message : String(err));
+              els.warningBanner.classList.remove('hidden');
+              renderAll();
+            })
+            .getAppData(false);
+          return;
+        }
+
+        renderAll();
+      }
+
+      /* ------------------------- Event Listeners ------------------------- */
+
+      INPUT_MAP.forEach(function (pair) {
+        pair[0].addEventListener('input', function () {
+          state.fields[pair[1]] = pair[0].value;
+          saveFieldsToStorage();
+          renderAll();
+        });
+      });
+
+      els.phoneInput.addEventListener('blur', function () {
+        if (state.fields.phone.trim()) {
+          var normalized = normalizePhone(state.fields.phone);
+          state.fields.phone = normalized.display;
+          els.phoneInput.value = normalized.display;
+          saveFieldsToStorage();
+          renderAll();
+        }
+      });
+
+      // Accent Color Listeners
+      els.accentColorPicker.addEventListener('input', function () {
+        setAccentColor(els.accentColorPicker.value, false);
+      });
+
+      els.accentColorHex.addEventListener('input', function () {
+        var parsed = normalizeHexColor(els.accentColorHex.value);
+        if (parsed && els.accentColorHex.value.replace(/^#/, '').length === 6) {
+          state.fields.accentColor = parsed;
+          els.accentColorPicker.value = parsed;
+          els.resetColorBtn.disabled = parsed === DEFAULT_ACCENT;
+          var presetBtns = els.colorPresets.querySelectorAll('.color-preset-btn');
+          for (var i = 0; i < presetBtns.length; i++) {
+            presetBtns[i].classList.toggle(
+              'is-active',
+              presetBtns[i].getAttribute('data-hex') === parsed
+            );
+          }
+          saveFieldsToStorage();
+          renderAll();
+        }
+      });
+
+      els.accentColorHex.addEventListener('blur', function () {
+        var parsed = normalizeHexColor(els.accentColorHex.value);
+        setAccentColor(parsed || state.fields.accentColor || DEFAULT_ACCENT, false);
+      });
+
+      els.resetColorBtn.addEventListener('click', function () {
+        setAccentColor(DEFAULT_ACCENT, false);
+      });
+
+      els.colorPresets.addEventListener('click', function (e) {
+        var btn = e.target.closest('.color-preset-btn');
+        if (btn) {
+          setAccentColor(btn.getAttribute('data-hex'), false);
+        }
+      });
+
+      els.clearAllBtn.addEventListener('click', function () {
+        INPUT_MAP.forEach(function (pair) {
+          state.fields[pair[1]] = '';
+          pair[0].value = '';
+        });
+        state.fields.photoUrl = '';
+        state.fields.previewPhotoUrl = '';
+        setAccentColor(DEFAULT_ACCENT, true);
+        clearSavedFields();
+        setUploadStatus('', '');
+        showToast('All fields cleared.');
+        renderAll();
+      });
+
+      els.uploadPhotoBtn.addEventListener('click', function () {
+        if (!state.uploadingPhoto) els.photoFileInput.click();
+      });
+
+      els.removePhotoBtn.addEventListener('click', removePhoto);
+      els.photoFileInput.addEventListener('change', handlePhotoFileChange);
+
+      els.cropZoomSlider.addEventListener('input', function () {
+        if (!state.cropSession) return;
+        state.cropSession.zoom = parseFloat(els.cropZoomSlider.value) || 1;
+        drawCropPreview();
+      });
+
+      els.cropViewport.addEventListener('pointerdown', function (e) {
+        if (!state.cropSession) return;
+        state.cropSession.dragging = true;
+        state.cropSession.lastX = e.clientX;
+        state.cropSession.lastY = e.clientY;
+        els.cropViewport.classList.add('is-dragging');
+        if (els.cropViewport.setPointerCapture) {
+          try { els.cropViewport.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      });
+
+      els.cropViewport.addEventListener('pointermove', function (e) {
+        if (!state.cropSession || !state.cropSession.dragging) return;
+        state.cropSession.offsetX += e.clientX - state.cropSession.lastX;
+        state.cropSession.offsetY += e.clientY - state.cropSession.lastY;
+        state.cropSession.lastX = e.clientX;
+        state.cropSession.lastY = e.clientY;
+        drawCropPreview();
+      });
+
+      function endCropDrag() {
+        if (!state.cropSession) return;
+        state.cropSession.dragging = false;
+        els.cropViewport.classList.remove('is-dragging');
+      }
+
+      els.cropViewport.addEventListener('pointerup', endCropDrag);
+      els.cropViewport.addEventListener('pointercancel', endCropDrag);
+
+      els.closeCropModalBtn.addEventListener('click', closeCropModal);
+      els.cropCancelBtn.addEventListener('click', closeCropModal);
+      els.cropSaveBtn.addEventListener('click', saveCroppedPhoto);
+      els.cropModal.addEventListener('click', function (e) {
+        if (e.target === els.cropModal) closeCropModal();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          if (state.cropSession) closeCropModal();
+          else if (state.activeModalClientId) closeInstallModal();
+        }
+      });
+
+      els.clientGrid.addEventListener('click', function (e) {
+        var btn = e.target.closest('.client-btn');
+        if (btn && !btn.disabled && hasAnySignatureData()) {
+          openInstallModal(btn.getAttribute('data-client'));
+        }
+      });
+
+      els.closeModalBtn.addEventListener('click', closeInstallModal);
+      els.modalDoneBtn.addEventListener('click', closeInstallModal);
+      els.installModal.addEventListener('click', function (e) {
+        if (e.target === els.installModal) closeInstallModal();
+      });
+
+      // Boot
+      renderClientGrid();
+      restoreSavedFields();
+      renderColorPresets();
+      loadConfig();
+    })();
+  </script>
+</body>
+</html>
